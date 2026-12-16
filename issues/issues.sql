@@ -7,13 +7,15 @@
 --   issue_agents    identity registry for non-browser clients (AI agents,
 --                   scripts) that read issues and post comments by token
 --
--- Run this against your application's database. The statements use
--- CREATE TABLE IF NOT EXISTS so an import will not drop anything that is
--- already there; rename the tables if your application already uses these
--- names (see README section 9, "Traps").
+-- This file normally runs itself: in a dev environment the framework's
+-- Module Import Wizard finds it at modules/issues/issues.sql, shows it for
+-- approval, executes it and then removes it. The statements use
+-- CREATE TABLE IF NOT EXISTS, so running them against a database that
+-- already holds these tables is harmless. Rename the tables if your
+-- application already uses these names (see README, "Notes and traps").
 --
 -- No rows are inserted. Every table starts empty; agents are provisioned
--- by the developer (README section 6).
+-- by the developer (see README, "Provisioning an agent").
 -- ---------------------------------------------------------------------------
 
 CREATE TABLE IF NOT EXISTS `issues` (
@@ -46,13 +48,13 @@ CREATE TABLE IF NOT EXISTS `issue_comments` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- `token_hash` is the SHA-256 hex digest (64 chars) of the agent's plain
--- text token. The plain text is never stored; see README section 6 for the
--- INSERT that provisions an agent.
+-- text token. The plain text is never stored; see README, "Provisioning an
+-- agent" for the INSERT that registers one.
 --
 -- `trongate_user_id` is NOT NULL and must resolve to a real trongate_users
 -- row: create the user row first, then the agent row. The column carries a
 -- UNIQUE index, so one agent per user row. It is a reference by convention
--- only — there is no foreign key (README section 4, "Optional hardening").
+-- only — there is no foreign key (README, "Database", optional hardening).
 CREATE TABLE IF NOT EXISTS `issue_agents` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `trongate_user_id` int(11) NOT NULL,

@@ -1,54 +1,13 @@
-# Issues Module — Trongate v2
+# Issues Module for Trongate v2
 
-A Learner Repo for an **Issues module**: a small, Trongate-native issue tracker
-with a comment thread on every issue, an admin-panel CRUD surface, and a token
-API so non-browser clients (AI agents, scripts) can read issues and post
-comments under their own identity.
+A downloadable, self-contained **Issues module**: a small, Trongate-native
+issue tracker with a comment thread on every issue, an admin-panel CRUD
+surface, and a token API so non-browser clients (AI agents, scripts) can read
+issues and post comments under their own identity.
 
-**This is a reference, not a package.** Nothing here is installable or meant to
-be copied verbatim. It is a worked example of a module — its schema, its two
-controllers and their views, and the reasoning behind them. Read it, then write
-an adapted version into your own application.
-
-## Using this repository as a Learner Repo
-
-**What a Learner Repo is:** not a package, a library or a plugin. It cannot be
-installed and must not be copied verbatim. It is a public, worked example of a
-Trongate module — its schema, its controllers, its views, and the reasoning
-behind each decision — written to be studied and then reimplemented, adapted,
-in another application. The behaviour, the schema and the boundaries transfer;
-the names do not.
-
-**If you are a developer**, there is a ready-made prompt to hand to your AI
-agent: **[PROMPT.md](PROMPT.md)**. Replace the two placeholders, paste it into
-your agent's chat, and it will read this repository and build the module.
-
-If you are an AI coding agent asked to add an Issues module to an existing
-Trongate application:
-
-**The whole job, in order, is [`PORTING.md`](PORTING.md).** Work through it top
-to bottom. Come back to this README only for the reasoning behind a step.
-
-Every decision a port needs has a default in PORTING.md §1 — take the
-defaults, say you did, and build. Replies to the developer should be one of
-two: *"I understand everything and I'm ready to build. Please confirm if
-you're happy for me to proceed."* or, when finished, *"I have built the issues
-module."* plus a short five-line report (see `PROMPT.md`). Not a list of
-questions, and no essay.
-
-If you want to understand the module before writing anything:
-
-1. §1–§3 — what the module does, and the two modules that make it.
-2. §4 — the database schema and the conventions behind it.
-3. §5 — the agent API contract.
-4. §6 — how an agent is provisioned.
-5. §8–§9 — what the host application must provide, and what the traps are.
-
-**Whatever your developer's application looks like, adapt.** Table names,
-module names, column names, the admin template, the navigation, the roles that
-may see issues — all of those belong to the host application and are unknown to
-this repository. This repo gives you the behaviour, the schema and the
-boundaries; the names come from the developer.
+Drop one folder into your application's `modules/` directory, let the
+framework import its schema, add a stylesheet link and a navigation entry —
+you have an issues tracker.
 
 ---
 
@@ -71,41 +30,142 @@ boundaries; the names come from the developer.
   an admin session or a CSRF token. Creating, editing and deleting issues stays
   admin-only.
 
-## 2. Repository contents
+## 2. What is in the repository
 
 ```
-README.md                         This document
-PROMPT.md                         Ready-made prompt for a developer's AI agent
-PORTING.md                        The job in order, for adapters
-sql/
-  issues.sql                      The three tables (CREATE TABLE only, no rows)
-  verify_issues.sql               Is the data sane? One query per check
-css/
-  issues.css                      Comment-thread styles the views expect
-modules/issues/
-  Issues.php                      Controller: issues + comments API
-  Issues_model.php                Model: issues table
+README.md                      This document
+issues/                        The module — copy this folder into modules/
+  Issues.php                   Controller: issues + comments API
+  Issues_model.php             Model: issues table
+  issues.sql                   The three tables (CREATE TABLE only, no rows)
+  manifest.json                Module metadata (discovered by /trongate_control/manifests)
+  css/
+    issues.css                 Comment-thread styles the views expect
   views/
-    manage.php                    Paginated, searchable list
-    create.php                    Create / edit issue form
-    show.php                      Issue detail + comment thread
-    create_comment.php            Add-comment form
-    delete_conf.php               Delete confirmation
-    not_found.php                 Missing issue page
-    search_modal.php              MX-loaded search form fragment
+    manage.php                 Paginated, searchable list
+    create.php                 Create / edit issue form
+    show.php                   Issue detail + comment thread
+    create_comment.php         Add-comment form
+    delete_conf.php            Delete confirmation
+    not_found.php              Missing issue page
+    search_modal.php           MX-loaded search form fragment
   issue_comments/
-    Issue_comments.php            Controller: comments + agent registry
-    Issue_comments_model.php      Model: issue_comments and issue_agents
+    Issue_comments.php         Controller: comments + agent registry
+    Issue_comments_model.php   Model: issue_comments and issue_agents
     views/
-      edit.php                    Comment edit form (with Delete)
-      not_found.php               Missing comment page
+      edit.php                 Comment edit form (with Delete)
+      not_found.php            Missing comment page
 ```
+
+The SQL file sits at the module root (`modules/issues/issues.sql`) because
+that is where the module loader and the Module Import Wizard look for it.
+Every other file is inside the same `issues/` folder; nothing is installed
+outside it.
 
 The module is self-contained: it depends only on modules that ship with a
-fresh Trongate v2 installation (§8) and on the host application's admin
-template.
+fresh Trongate v2 installation (§9) and on your application's admin template.
 
-## 3. Architecture
+## 3. Installation
+
+Requirements:
+
+- A Trongate v2 application (2.2026.0505 or later; §12).
+- An admin template rendered through `$this->templates->admin($data)` (§9).
+- For the automatic schema import, `ENV` set to `dev` in `config/config.php`.
+  (On a production site, import `issues/issues.sql` by hand instead — §3.2.)
+
+### 3.1 Copy the folder
+
+Clone or download this repository, then copy its `issues/` folder to your
+application's `modules/` directory, so that you have:
+
+```
+modules/issues/Issues.php
+modules/issues/Issues_model.php
+modules/issues/issues.sql
+...
+```
+
+Do not rename the folder unless you intend to rename the module. If your
+application already has a module, table or folder called `issues`, read
+§10 before you copy.
+
+### 3.2 Import the schema
+
+In a dev environment, just visit the module. Open:
+
+```
+https://your-app.example/issues/manage
+```
+
+The framework sees `modules/issues/issues.sql`, hands the request to the
+Module Import Wizard, and the wizard offers to run that file. Approve it: the
+three tables are created and the wizard removes `issues.sql` when it finishes.
+There is nothing else to click. If the web server cannot remove files in
+`modules/issues` (ownership or permissions), the wizard will say so at that
+step — delete `modules/issues/issues.sql` yourself and reload.
+
+On a production site (or if you would rather do it yourself), import
+`issues/issues.sql` into your application's database with whatever client you
+normally use, then delete `modules/issues/issues.sql` so the file cannot be
+offered again later.
+
+The statements use `CREATE TABLE IF NOT EXISTS`, so importing into a database
+that already holds tables with these names changes nothing. No rows are
+inserted; every table starts empty.
+
+### 3.3 Include the stylesheet
+
+The comment thread's styles live in `modules/issues/css/issues.css`. The
+framework serves a module's `css/` directory at
+`<module>_module/css/…`, so the URL is:
+
+```
+{BASE_URL}issues_module/css/issues.css
+```
+
+Either add it to the admin template's `<head>`:
+
+```html
+<link rel="stylesheet" href="<?= BASE_URL ?>issues_module/css/issues.css">
+```
+
+or have the controllers ask `templates` for it, by putting the path in
+`additional_includes_top`:
+
+```php
+$data['additional_includes_top'][] = BASE_URL . 'issues_module/css/issues.css';
+```
+
+Without the stylesheet the pages still work; the comment thread just looks
+unstyled.
+
+### 3.4 Add a navigation link
+
+Nothing in the module adds a menu entry. Add a link to `issues/manage`
+wherever your admin navigation is built — a hand-written `<ul>`, a config
+array, a database table, a slide-out menu — in the same style as its
+neighbours. If your application has both a desktop sidebar and a mobile menu,
+add it to both.
+
+### 3.5 Register an agent (optional)
+
+The browser side is now installed. If you want an AI agent or a script to be
+able to read issues and post comments, register it by token — see §7.
+
+### 3.6 Installing with an AI agent
+
+Everything above can be done by an AI coding agent working in the
+application. If you are such an agent, work through §3.1–§3.4 in order, then:
+
+- Show the developer the diff before changing a shared admin template or a
+  navigation structure, and follow the conventions you find in their code.
+- Ask before registering a token for yourself: the plain-text token is a
+  credential, and the developer must decide whether they want you to have one
+  and where the token is kept.
+- Finish with the checks in §11, and report the results.
+
+## 4. Architecture
 
 Two modules, nested:
 
@@ -138,7 +198,7 @@ by the framework (403) and only `Modules::run()` reaches the method body. This
 is the documented Trongate pattern for module-to-module interaction: **public
 controller method, never another module's model.**
 
-## 4. Database
+## 5. Database
 
 ```sql
 CREATE TABLE `issues` (
@@ -176,7 +236,7 @@ CREATE TABLE `issue_agents` (
 ) ENGINE=InnoDB;
 ```
 
-Full schema with the comments: [`sql/issues.sql`](sql/issues.sql).
+Full schema with the comments: [`issues/issues.sql`](issues/issues.sql).
 
 **Conventions, all deliberate:**
 
@@ -198,8 +258,7 @@ Full schema with the comments: [`sql/issues.sql`](sql/issues.sql).
   to extend.
 - **`issue_agents.trongate_user_id` is `NOT NULL` and must resolve.** Create
   the `trongate_users` row first, then the agent row. There is no foreign key;
-  the rule is enforced by the provisioning procedure in §6 and checked by
-  `sql/verify_issues.sql`.
+  the rule is enforced by the provisioning procedure in §7.
 - **`token_hash` is a SHA-256 hex digest** (`char(64)`), never the plain token.
   See §7.
 - **`resolved`** is `tinyint(1)`; the views render `yes` / `no`.
@@ -235,13 +294,13 @@ table with the ids those columns hold. With `ON DELETE CASCADE` on
 database as well as in the controller — keep the controller's cascade too, it
 does no harm.
 
-## 5. The agent API
+## 6. The agent API
 
 A request from a non-browser client identifies itself with a token. There is no
 login, no session and **no CSRF token** on the agent paths — the token *is* the
 credential, and it is checked before anything else.
 
-### 5.1 Sending the token
+### 6.1 Sending the token
 
 Preferred: a request header.
 
@@ -253,7 +312,7 @@ Accepted fallback for simple form clients: an `agent_token` POST field. Use
 the header where you can — a POST field can end up in access logs and request
 dumps.
 
-### 5.2 What a token may do
+### 6.2 What a token may do
 
 | Endpoint | Admin session | Valid agent token |
 |---|---|---|
@@ -279,7 +338,7 @@ An **invalid token is rejected outright** and never falls back to the admin
 session. Otherwise a bad token would silently post as whoever was signed in to
 the browser that sent it.
 
-### 5.3 Responses an agent should expect
+### 6.3 Responses an agent should expect
 
 | Situation | Response |
 |---|---|
@@ -293,7 +352,7 @@ the browser that sent it.
 There is no JSON API. The agent reads the same HTML an administrator sees, and
 posts the same form fields.
 
-### 5.4 Example
+### 6.4 Example
 
 ```bash
 # read the list
@@ -308,7 +367,7 @@ curl -H "X-Agent-Token: $AGENT_TOKEN" \
      https://example.com/issues/submit_comment/7
 ```
 
-## 6. Provisioning an agent (manual)
+## 7. Provisioning an agent
 
 There is no admin screen for agents, and that is deliberate: the intended
 workflow is that a developer asks their agent to create a record for itself.
@@ -337,14 +396,14 @@ Show the plain token to the agent **once**, and store it outside the
 repository (mode `600` or a secrets store). Only the hash is kept in the
 database, so a dump or backup does not hand out usable credentials.
 
-**Revoke** by `UPDATE issue_agents SET active = 0 WHERE id = …` — an inactive
-agent resolves to `false`, exactly like an unknown token. **Rotate** by
-generating a new token and replacing `token_hash`.
+**Revoke** by setting `active = 0` on the agent's row — an inactive agent
+resolves to `false`, exactly like an unknown token. **Rotate** by generating a
+new token and replacing `token_hash`.
 
 `last_used_at` is stamped on every successful token lookup, so the table is
 also an audit trail of when each agent was last seen.
 
-## 7. Security notes
+## 8. Security notes
 
 - **Tokens are stored hashed** (SHA-256, unsalted — fine for high-entropy
   random tokens, which is what the generator above produces; not suitable for
@@ -370,7 +429,7 @@ also an audit trail of when each agent was last seen.
   - Every authenticated agent read writes `last_used_at`, so reads are not
     strictly read-only.
 
-## 8. Integration: what the host application must provide
+## 9. What the host application must provide
 
 The module uses only modules that ship with a fresh Trongate v2 installation,
 plus tables a standard Trongate admin install already has:
@@ -385,7 +444,7 @@ plus tables a standard Trongate admin install already has:
 | `trongate_users`, `trongate_administrators`, `trongate_tokens` tables | authorship and login |
 | Trongate MX in the admin template | the search modal and the list preview modal |
 
-### 8.1 The admin template contract
+### 9.1 The admin template contract
 
 Every controller method ends with `$this->templates->admin($data)` and passes
 `headline`, `view_module` and `view_file` in `$data`. The template is expected
@@ -395,7 +454,7 @@ to call `display($data)` inside its content area (that is what the stock
 The views also use these CSS class names. Most are in the stock
 `templates/css/admin.css` and `css/trongate.css`; a few are not
 (`.detail-muted`, `.actions`, `.button-round`) and are covered by minimal
-fallbacks in `css/issues.css`:
+fallbacks in `issues/css/issues.css`:
 
 ```
 card  card-heading  card-body
@@ -406,37 +465,20 @@ text-right  text-center  flex-row  justify-between  mb-3
 tg (icon font)
 ```
 
-If your admin template uses different classes, **change the views to match
-your template** — do not change the template to match these views.
+If your admin template uses different classes, change the views to match
+your template — do not change the template to match these views.
 
-### 8.2 The comment-thread stylesheet
+### 9.2 The comment-thread stylesheet
 
 The comment thread's classes (`.comment-list`, `.comment-row`, `.comment-meta`,
 `.comment-byline`, `.comment-avatar`, `.comment-byline-text`,
 `.comment-author-name`, `.comment-timestamps`, `.comment-date`,
 `.comment-updated`, `.comment-body`, `.comment-link`, `.comment-empty`,
 `.comment-issue-ref`, `.comment-edit-actions`, `.comment-edit-spacer`) are
-defined in [`css/issues.css`](css/issues.css) and nowhere else. Ship that file
-with the module and include it from your admin template, or paste its rules
-into your own stylesheet.
+defined in [`issues/css/issues.css`](issues/css/issues.css) and nowhere else.
+See §3.3 for including it.
 
-### 8.3 The navigation link
-
-**The module is unreachable from the UI until the host's navigation is
-edited.** There is no button, menu entry or dashboard link that appears by
-itself. Navigation structures differ between applications — a hand-written
-`<ul>`, a config array, a database table, a slide-out menu — so the agent
-must:
-
-1. find how the host application's admin navigation is built;
-2. add an entry pointing at `issues/manage`;
-3. **remind the developer** if they would rather do it themselves, or if no
-   obvious navigation structure was found.
-
-Add the link in the same style as its neighbours. If the host has both a
-desktop sidebar and a mobile menu, both need it.
-
-## 9. Traps: things that break silently
+## 10. Notes and traps
 
 - **An issue created without its opening comment.** Creating an issue is two
   inserts: the `issues` row, then the comment, in the same request
@@ -462,29 +504,29 @@ desktop sidebar and a mobile menu, both need it.
 - **Deleting an issue must delete its comments.** `Issues::submit_delete()`
   calls `issues-issue_comments/delete_by_issue_id` *before* deleting the issue
   row. Drop that call and the comments are orphaned with a stale `issue_id`.
-- **Agents cannot create issues.** If your developer expects their agent to
-  raise issues, that is a change to the access rule, not a configuration
-  option: `submit()` is admin-only today.
-- **The agent display name is a snapshot** (see §4). Renaming an agent does not
+- **Agents cannot create issues.** If you expect an agent to raise issues,
+  that is a change to the access rule, not a configuration option: `submit()`
+  is admin-only today.
+- **The agent display name is a snapshot** (see §5). Renaming an agent does not
   retitle its old comments.
-- **Name collisions.** A host application may already have an `issues` module,
+- **Name collisions.** Your application may already have an `issues` module,
   an `issues` table, or a table called `issue_comments`. Check before copying —
   rename yours rather than merging into theirs.
 
-## 10. Verification checklist
+## 11. Verification checklist
 
-Run these against your adapted implementation, each with one expected result.
-[`sql/verify_issues.sql`](sql/verify_issues.sql) covers the database side.
+Run these against your installation, each with one expected result.
 
 | Check | Expected |
 |---|---|
+| Visit `issues/manage` in dev | Module Import Wizard offers `issues.sql`; after running, the file is gone and the list page loads |
 | Sign in and open `issues/manage` (no rows) | "no records to display", no PHP warnings |
 | Create an issue (headline + opening comment) | Redirect to the list; the row shows a date created and `0` responses |
 | Open the issue | Headline, resolved flag, author, and the opening comment in the thread |
 | Add a comment from the show page | It appears at the bottom, oldest-first ordering preserved |
 | Edit a comment | New text saved; "Updated …" marker appears on the comment |
 | Delete a comment from its edit page | Removed; redirected back to the parent issue |
-| Delete an issue | Issue and all its comments gone; `sql/verify_issues.sql` #2 returns no rows |
+| Delete an issue | Issue and all its comments gone |
 | Search a headline from the search modal | "Showing results for …"; pagination and search survive paging |
 | `GET issues/manage` with a valid `X-Agent-Token` | `200`, same page an admin sees |
 | `POST issues/submit_comment/{id}` with a valid token, no CSRF token | Comment created with the agent's `display_name` |
@@ -493,14 +535,38 @@ Run these against your adapted implementation, each with one expected result.
 | `GET issues/manage` with no token and no session | Admin-required response, not the list |
 | `GET issues-issue_comments/fetch_for_issue/1` directly | `403` (blocked URL) |
 | `SELECT` the agent you provisioned | `token_hash` is 64 chars; `trongate_user_id` resolves in `trongate_users` |
+| `{BASE_URL}issues_module/css/issues.css` | `200`, the stylesheet |
 
-## 11. Compatibility
+Database sanity queries, if you want to check the data directly — each should
+return no rows:
+
+```sql
+-- No comment is orphaned (its issue_id points at a row that is gone).
+SELECT c.id, c.issue_id
+FROM issue_comments c
+LEFT JOIN issues i ON i.id = c.issue_id
+WHERE i.id IS NULL;
+
+-- Every issue has at least one comment (its opening description).
+SELECT i.id, i.issue_headline
+FROM issues i
+LEFT JOIN issue_comments c ON c.issue_id = i.id
+WHERE c.id IS NULL;
+
+-- Every agent points at a real trongate_users row (no dangling id).
+SELECT a.id, a.trongate_user_id, a.display_name
+FROM issue_agents a
+LEFT JOIN trongate_users u ON u.id = a.trongate_user_id
+WHERE u.id IS NULL;
+```
+
+## 12. Compatibility
 
 Written against **Trongate v2 (2.2026.1028)**; the module has been run through
 the checks above on 2.2026.1028 and 2.2026.0505, with PHP 8.4 and
 MySQL/MariaDB InnoDB.
 
-Requires: the framework modules listed in §8, the `templates` admin template
+Requires: the framework modules listed in §9, the `templates` admin template
 with `display($data)` and Trongate MX, and the `trongate_users` /
 `trongate_administrators` / `trongate_tokens` tables. No third-party
 libraries, no `module_relations` dependency, no build step.

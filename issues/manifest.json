@@ -1,0 +1,41 @@
+{
+  "module_id": "issues",
+  "name": "Issues",
+  "version": "1.0.0",
+  "publisher_id": "trongate",
+  "publisher": "Trongate",
+  "description": "Issue tracker for Trongate v2 applications: paginated searchable issues, a comment thread on every issue, an admin-panel CRUD surface and a token API so non-browser clients (AI agents, scripts) can read issues and post comments under their own identity.",
+  "trongate_version_required": "2.0.0+",
+  "dependencies": [
+    "templates",
+    "trongate_security",
+    "trongate_tokens",
+    "pagination",
+    "validation"
+  ],
+  "features": [
+    "Paginated, searchable list of issues",
+    "Opening comment written with the issue in one request",
+    "Comment thread on every issue, oldest first",
+    "Edit and delete for comments and issues, with cascade delete",
+    "Resolved flag on each issue",
+    "Admin-panel access via trongate_security",
+    "Token API for agents and scripts: read issues, post comments",
+    "Automatic schema import through the Module Import Wizard"
+  ],
+  "child_modules": [
+    "issue_comments"
+  ],
+  "user_levels_supported": [
+    "admin"
+  ],
+  "license": "MIT",
+  "keywords": [
+    "issues",
+    "bug tracker",
+    "comments",
+    "agent api",
+    "trongate"
+  ],
+  "minimum_php_version": "8.0.0"
+}

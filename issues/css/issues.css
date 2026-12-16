@@ -4,7 +4,8 @@
    The views in modules/issues/views/ and modules/issues/issue_comments/views/
    render a comment thread using the class names below. Nothing else in the
    module needs a stylesheet: cards, buttons and the detail grid come from the
-   host application's admin stylesheet (README section 8).
+   host application's admin stylesheet (README, "What the host application
+   must provide").
 
    Place this file at modules/issues/css/issues.css. The framework serves a
    module's css/ directory at <module>_module/css/..., so the URL for the file
