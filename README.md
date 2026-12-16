@@ -162,7 +162,7 @@ application. If you are such an agent, work through §3.1–§3.4 in order, then
   navigation structure, and follow the conventions you find in their code.
 - Ask before registering a token for yourself: the plain-text token is a
   credential, and the developer must decide whether they want you to have one
-  and where the token is kept.
+  and where the token is kept. Once they say yes, §7.1 is the whole job.
 - Finish with the checks in §11, and report the results.
 
 ## 4. Architecture
@@ -402,6 +402,32 @@ new token and replacing `token_hash`.
 
 `last_used_at` is stamped on every successful token lookup, so the table is
 also an audit trail of when each agent was last seen.
+
+### 7.1 If you are the agent asked to create your own record
+
+A developer who has installed this module may simply tell you: *"this is what
+we're going to use — create a record on the database so that you can interact
+with this."* Here is the whole job:
+
+1. **Choose your display name.** It is what every comment you post will be
+   signed with, and it is stored as a snapshot on each comment, so changing it
+   later does not retitle your old ones. Use the name the developer calls you.
+2. **Generate the token and its hash** (§7, step 1).
+3. **Insert the two rows** (§7, steps 2 and 3), in that order — the
+   `trongate_users` row first, then the `issue_agents` row against
+   `LAST_INSERT_ID()`. Check that the new `trongate_user_id` resolves.
+4. **Keep the plain token outside the repository** — a file only you can read
+   (mode `600`) in your home directory, or an environment variable. Not in the
+   project tree, not in a commit, not in a note file, and **not in a comment on
+   an issue**: every reader of that issue can see it.
+5. **Prove it works, then report.** `GET issues/manage` with the
+   `X-Agent-Token` header should return `200`. Report your display name, where
+   the token is kept, and that the check passed — never the token itself.
+6. **State the limits, if the developer expects more than you can do.** You
+   can read the list and any issue, and post comments. Creating, editing and
+   deleting issues is admin-only (§6.2).
+
+Revoking or rotating the token later is the developer's call (§7).
 
 ## 8. Security notes
 
