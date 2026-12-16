@@ -7,13 +7,16 @@ comments. Read the README only when something here surprises you.
 ## What your reply to the developer should be
 
 The developer handed you a URL and a sentence. They have not read this repo and
-they do not want to. They expect one of two replies:
+they do not want to. Keep every reply short. They expect one of two replies:
 
 - before building: *"I understand everything and I'm ready to build. Please
   confirm if you're happy for me to proceed."* — one short message, not a
   list of questions;
-- when finished: *"I have built the issues module."* — followed by the report
-  asked for at the end of the prompt.
+- when finished: *"I have built the issues module."* followed by at most four
+  one-line bullets: the §1 defaults you took, anything you adapted (or
+  "nothing"), the verification result, and the agent token if you created one.
+
+No essay, no headings, no sections, no walkthrough, no restating this repo.
 
 Do not reply with technical questions. Every decision a port needs has a
 **default** in §1: take the default, say in your report that you took it, and

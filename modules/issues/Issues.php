@@ -363,6 +363,11 @@ class Issues extends Trongate {
     public function submit_delete(): void {
         $this->trongate_security->make_sure_allowed();
 
+        if (!$this->validation->run()) {
+            redirect('issues/manage');
+            return;
+        }
+
         $submit = post('submit', true);
 
         if ($submit === 'Yes - Delete Now') {

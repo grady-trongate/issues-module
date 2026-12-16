@@ -1,4 +1,4 @@
-<h1><?= $headline ?></h1>
+<h1><?= out($headline) ?></h1>
 <div class="card">
     <div class="card-heading">
         Confirmation Required

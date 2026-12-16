@@ -1,10 +1,10 @@
-<h1><?= $headline ?></h1>
+<h1><?= out($headline) ?></h1>
 <div class="card">
     <div class="card-heading">
-        <?= $headline ?>
+        <?= out($headline) ?>
     </div>
     <div class="card-body">
-        <p><?= $message ?></p>
+        <p><?= out($message) ?></p>
         <div class="text-center">
             <?= anchor($back_url, $back_label, array('class' => 'button alt')) ?>
         </div>

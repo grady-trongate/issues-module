@@ -136,6 +136,11 @@ class Issue_comments extends Trongate {
             return;
         }
 
+        if (!$this->validation->run()) {
+            redirect('issues/show/'.(int) $record->issue_id);
+            return;
+        }
+
         $submit = post('submit', true);
 
         if ($submit !== 'Delete') {
@@ -160,6 +165,8 @@ class Issue_comments extends Trongate {
      * @return int Newly created issue comment id (0 on failure).
      */
     public function create_for_issue(array $params = []): int {
+        block_url('issues-issue_comments/create_for_issue');
+
         $issue_id = (int) ($params['issue_id'] ?? 0);
         $comment_body = trim((string) ($params['comment_body'] ?? ''));
         $author_user_id = (int) ($params['author_user_id'] ?? 0);

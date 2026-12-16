@@ -3,8 +3,9 @@
 A ready-made prompt to hand to an AI coding agent when you want an Issues
 module added to an existing Trongate v2 application.
 
-Replace the two placeholders, then paste the block into your agent's chat.
-Nothing else needs changing.
+Replace the two placeholders (or leave them — the prompt tells the agent to
+work them out from the application's config), then paste the block into your
+agent's chat. Nothing else needs changing.
 
 | Placeholder | Replace with | Example |
 | --- | --- | --- |
@@ -17,7 +18,9 @@ Nothing else needs changing.
 I'd like you to add an Issues module to my Trongate v2 application, using a
 Trongate "Learner Repo" as your reference.
 
-The application is called [APP_NAME] and its base URL is [BASE_URL].
+The application is called [APP_NAME] and its base URL is [BASE_URL]. If those
+bracketed values have not been filled in, get them from the application's own
+config rather than asking me.
 
 What a Learner Repo is
 ----------------------
@@ -30,9 +33,8 @@ behaviour, the schema and the boundaries. What does not transfer is the naming:
 table names, module names, column names, the admin template, the navigation and
 the roles that may see issues all belong to my application, and you are expected
 to read them from my code. Treat the repo as a lesson to learn from, not code to
-import. Where my application differs, adapt — and tell me what you changed and
-why. If you find something in it that is wrong, unclear or missing, say so; that
-feedback is part of the exercise.
+import. Where my application differs, adapt quietly and note it in one line at
+the end.
 
 The Learner Repo for this job:
 
@@ -70,13 +72,25 @@ valid token and no CSRF token, invalid token → 403, 1-character agent comment 
 `issues/manage` with no session and no token), and run `sql/verify_issues.sql`.
 
 Never commit an agent token, a credential, or any personal detail to the
-repository. If you provision an agent, give me the plain token once, outside
-the repo.
+repository.
 
-What to tell me when you finish: "I have built the issues module", then what
-you had to adapt and why, the decisions you took from PORTING.md §1, anything
-in the Learner Repo that did not match my application, and anything in it that
-was wrong, unclear or missing.
+How to reply
+------------
+Keep it short. When you are ready to build, reply only:
+"I understand everything and I'm ready to build. Please confirm if you're happy
+for me to proceed."
+
+When it is built, reply in this exact shape and nothing more:
+
+    I have built the issues module.
+
+    - Defaults: <the PORTING.md §1 defaults you took, in one line>
+    - Adapted: <anything you changed for my application, in one line; or "nothing">
+    - Verified: every PORTING.md §7 check passed (or name the one that did not)
+    - Agent token: <the plain token, on its own line, if you provisioned an agent>
+
+No essay, no headings, no sections, no walkthrough, no restating the repo, no
+list of files, and no feedback about the Learner Repo. Five lines or fewer.
 ```
 
 ## What to expect back
@@ -86,7 +100,8 @@ replies are one of these two, and nothing in between:
 
 - before building: *"I understand everything and I'm ready to build. Please
   confirm if you're happy for me to proceed."*
-- when finished: *"I have built the issues module."* — followed by the report.
+- when finished: *"I have built the issues module."* — followed by the short
+  report above.
 
 If your agent replies with questions about options, say "Use the defaults in
 PORTING.md §1 and build it." and, please, report it on

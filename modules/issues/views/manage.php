@@ -6,18 +6,16 @@
 <?php
 echo '<p class="flex-row justify-between">';
 echo anchor('issues/create', 'Create New Issue Record', ['class' => 'button alt']);
-if ((count($rows) > 9) || (!empty($search_query))) {
-    $btn_attr = [
-        'class' => 'alt',
-        'mx-get' => 'issues/search_modal',
-        'mx-build-modal' => json_encode([
-            'id' => 'search-modal',
-            'modalHeading' => 'Search Issues',
-            'modalFooter' => '<button class="alt" onclick="closeModal()">Cancel</button><button form="search-form">Search</button>'
-        ])
-    ];
-    echo form_button('search_btn', 'Search <i class="tg tg-search"></i>', $btn_attr);
-}
+$btn_attr = [
+    'class' => 'alt',
+    'mx-get' => 'issues/search_modal',
+    'mx-build-modal' => json_encode([
+        'id' => 'search-modal',
+        'modalHeading' => 'Search Issues',
+        'modalFooter' => '<button class="alt" onclick="closeModal()">Cancel</button><button form="search-form">Search</button>'
+    ])
+];
+echo form_button('search_btn', 'Search <i class="tg tg-search"></i>', $btn_attr);
 echo '</p>';
 if (empty($rows)) {
     echo '<p>There are currently no records to display.</p>';

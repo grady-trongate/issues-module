@@ -33,7 +33,8 @@ Every decision a port needs has a default in PORTING.md §1 — take the
 defaults, say you did, and build. Replies to the developer should be one of
 two: *"I understand everything and I'm ready to build. Please confirm if
 you're happy for me to proceed."* or, when finished, *"I have built the issues
-module."* plus the report. Not a list of questions.
+module."* plus a short five-line report (see `PROMPT.md`). Not a list of
+questions, and no essay.
 
 If you want to understand the module before writing anything:
 
@@ -451,10 +452,6 @@ desktop sidebar and a mobile menu, both need it.
 - **A renamed table in one place only.** `$table_name` lives in the model; the
   aggregate subqueries in `Issues_model::comment_stats_select()` name
   `issue_comments` literally. Rename both.
-- **The search button.** `views/manage.php` renders the Search button only when
-  the list has more than 9 rows or a search is already active. That looks like
-  a bug when you test with a short list. Decide for your application whether to
-  keep the threshold or always show the button.
 - **`num_responses` / `date_created` only on list queries.** They are computed
   by `comment_stats_select()`; a plain `get_where()` row does not have them.
   `prepare_record_for_display()` guards for their absence — keep that guard if

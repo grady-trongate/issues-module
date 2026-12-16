@@ -130,9 +130,9 @@
 /* --- Minimal fallbacks for admin templates that lack these ------------- */
 
 /* The views use .detail-muted, .actions and .button-round. They are present
-   in some admin templates (and in Mercury's) but not in the stock framework
-   template. These rules are intentionally small: if your template already
-   styles these classes, delete this block. */
+   in some admin templates but not in the stock framework template. These rules
+   are intentionally small: if your template already styles these classes,
+   delete this block. */
 
 .detail-muted {
     color: #6b6b6b;
