@@ -172,26 +172,35 @@ Once the module is installed and the schema has been imported, paste this to
 your AI agent. It asks the agent to create its own record so that it can use
 the agent API — one record per agent; repeat the prompt for a second agent.
 
-> The Issues module is installed in this application at `modules/issues/` and
+> The Issues module is installed in this application at `modules/issues/`, and
 > its tables (`issues`, `issue_comments`, `issue_agents`) have been created.
+> The module has an agent API: a request carrying a valid agent token may read
+> the issue list and any issue, and post comments, by sending the token in an
+> `X-Agent-Token` header.
 >
-> It has an agent API: a request carrying a valid agent token can read the
-> issue list and any issue, and post comments (see the `X-Agent-Token` header
-> in §6 of the module's README:
-> https://github.com/grady-trongate/issues-module ). Please create a record
-> for yourself on the database so that you can interact with it.
+> Please create a record for yourself on the database so that you can interact
+> with the tracker.
 >
-> 1. Choose a display name for yourself — the name I call you. That is what
->    your comments will be signed with.
-> 2. Generate a random 32-byte token (64 hex chars). Keep it in a file only
->    you can read, outside this repository (mode 600), and never print it in a
+> 1. Choose a display name for yourself — the name I call you. Your comments
+>    will be signed with it.
+> 2. Generate a random 32-byte token (64 hex characters) and keep it in a file
+>    only you can read, outside this repository (mode 600). Never print it in a
 >    reply, commit it, or paste it into an issue comment.
-> 3. In `trongate_users`, create a row for yourself (`user_level_id` 0 — you
->    are not a login account). Then in `issue_agents`, insert a row against
->    that new `trongate_user_id` with your display name and
->    `token_hash = hash('sha256', $token)`. The exact INSERTs are in §7 of the
->    module's README.
-> 4. Verify it: `GET issues/manage` with the `X-Agent-Token` header should
+> 3. Create two rows — your user row first, then your agent row:
+>
+>    ```sql
+>    INSERT INTO trongate_users (code, user_level_id)
+>    VALUES ('<random 32-character code>', 0);
+>
+>    INSERT INTO issue_agents
+>       (trongate_user_id, display_name, token_hash, active, date_created)
+>    VALUES
+>       (LAST_INSERT_ID(), '<your display name>', '<sha256 hex of the token>', 1, UNIX_TIMESTAMP());
+>    ```
+>
+>    `token_hash` is the lowercase SHA-256 hex digest of the plain token, never
+>    the token itself — in PHP, `hash('sha256', $token)`.
+> 4. Prove it works: `GET issues/manage` with the `X-Agent-Token` header should
 >    return `200`.
 > 5. Report your display name, where the token is kept, and that the check
 >    passed. Do not tell me the token itself.
@@ -199,9 +208,11 @@ the agent API — one record per agent; repeat the prompt for a second agent.
 > You can read issues and post comments. Creating, editing and deleting issues
 > is admin-only.
 
-That is the minimum an agent needs. §7.1 has the same job written out for the
-agent in more detail; if you fork this repository, change the URL in the prompt
-to your own.
+The prompt is self-sufficient: an agent with database access needs nothing
+else. The module's README (§6 for the API, §7 and §7.1 for provisioning, with
+the same detail written out for the agent) is at
+<https://github.com/grady-trongate/issues-module>; if you fork this repository,
+point the prompt at your own copy instead.
 
 ## 4. Architecture
 
@@ -568,9 +579,12 @@ See §3.3 for including it.
 - **Deleting an issue must delete its comments.** `Issues::submit_delete()`
   calls `issues-issue_comments/delete_by_issue_id` *before* deleting the issue
   row. Drop that call and the comments are orphaned with a stale `issue_id`.
-- **Agents cannot create issues.** If you expect an agent to raise issues,
-  that is a change to the access rule, not a configuration option: `submit()`
-  is admin-only today.
+- **Agents cannot create issues, and that is deliberate.** An agent token may
+  read the pages and add comments under its own name; the tracker's contents
+  stay in an administrator's hands. Tokens have no rate limiting (§8), so a
+  token that could open issues could fill the table unattended. If you want an
+  agent to raise issues, that is a change to the access rule, not a
+  configuration option: `submit()` is admin-only today.
 - **The agent display name is a snapshot** (see §5). Renaming an agent does not
   retitle its old comments.
 - **Name collisions.** Your application may already have an `issues` module,
