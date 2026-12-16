@@ -6,9 +6,12 @@
    module needs a stylesheet: cards, buttons and the detail grid come from the
    host application's admin stylesheet (README section 8).
 
-   Include this file in whatever way your host application includes CSS, e.g.
-   add it to the array passed as 'additional_includes_top' to
-   $this->templates->admin($data), or link it from your admin template:
+   Place this file at modules/issues/css/issues.css. The framework serves a
+   module's css/ directory at <module>_module/css/..., so the URL for the file
+   above is issues_module/css/issues.css (Core::serve_module_asset()). Include
+   it in whatever way your host application includes CSS, e.g. add it to the
+   array passed as 'additional_includes_top' to $this->templates->admin($data),
+   or link it from your admin template:
 
        <link rel="stylesheet" href="issues_module/css/issues.css">
 

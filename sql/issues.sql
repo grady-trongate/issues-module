@@ -10,10 +10,10 @@
 -- Run this against your application's database. The statements use
 -- CREATE TABLE IF NOT EXISTS so an import will not drop anything that is
 -- already there; rename the tables if your application already uses these
--- names (see README section 8, "Name collisions").
+-- names (see README section 9, "Traps").
 --
 -- No rows are inserted. Every table starts empty; agents are provisioned
--- by the developer (README section 7).
+-- by the developer (README section 6).
 -- ---------------------------------------------------------------------------
 
 CREATE TABLE IF NOT EXISTS `issues` (
@@ -46,13 +46,13 @@ CREATE TABLE IF NOT EXISTS `issue_comments` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- `token_hash` is the SHA-256 hex digest (64 chars) of the agent's plain
--- text token. The plain text is never stored; see README section 7 for the
+-- text token. The plain text is never stored; see README section 6 for the
 -- INSERT that provisions an agent.
 --
 -- `trongate_user_id` is NOT NULL and must resolve to a real trongate_users
 -- row: create the user row first, then the agent row. The column carries a
 -- UNIQUE index, so one agent per user row. It is a reference by convention
--- only — there is no foreign key (README section 6, "Hardening").
+-- only — there is no foreign key (README section 4, "Optional hardening").
 CREATE TABLE IF NOT EXISTS `issue_agents` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `trongate_user_id` int(11) NOT NULL,

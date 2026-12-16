@@ -36,7 +36,7 @@ If you want to understand the module before writing anything:
 2. §4 — the database schema and the conventions behind it.
 3. §5 — the agent API contract.
 4. §6 — how an agent is provisioned.
-5. §9–§10 — what the host application must provide, and what the traps are.
+5. §8–§9 — what the host application must provide, and what the traps are.
 
 **Whatever your developer's application looks like, adapt.** Table names,
 module names, column names, the admin template, the navigation, the roles that
@@ -95,7 +95,7 @@ modules/issues/
 ```
 
 The module is self-contained: it depends only on modules that ship with a
-fresh Trongate v2 installation (§9) and on the host application's admin
+fresh Trongate v2 installation (§8) and on the host application's admin
 template.
 
 ## 3. Architecture
