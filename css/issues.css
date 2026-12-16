@@ -1,0 +1,172 @@
+/* ---------------------------------------------------------------------------
+   Issues module — comment thread styles.
+
+   The views in modules/issues/views/ and modules/issues/issue_comments/views/
+   render a comment thread using the class names below. Nothing else in the
+   module needs a stylesheet: cards, buttons and the detail grid come from the
+   host application's admin stylesheet (README section 8).
+
+   Include this file in whatever way your host application includes CSS, e.g.
+   add it to the array passed as 'additional_includes_top' to
+   $this->templates->admin($data), or link it from your admin template:
+
+       <link rel="stylesheet" href="issues_module/css/issues.css">
+
+   The colours below are neutral defaults chosen to read on a light admin
+   page. Replace them with your own palette if you have one.
+   --------------------------------------------------------------------------- */
+
+.comment-issue-ref {
+    margin: 0 0 16px;
+    font-size: 0.95rem;
+}
+
+.comment-empty {
+    margin: 0;
+    color: #6b6b6b;
+    font-style: italic;
+}
+
+/* --- The thread -------------------------------------------------------- */
+
+.comment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.comment-row {
+    border: 1px solid #e0ddd4;
+    border-radius: 6px;
+    background: #fff;
+    padding: 14px 16px;
+}
+
+.comment-meta {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.comment-byline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+/* The round badge: author initials, background colour set inline per author. */
+.comment-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    user-select: none;
+}
+
+.comment-byline-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.comment-author-name {
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.comment-timestamps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    font-size: 0.8rem;
+    color: #6b6b6b;
+}
+
+.comment-updated {
+    font-style: italic;
+}
+
+.comment-link {
+    flex: 0 0 auto;
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+.comment-body {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* --- Edit form actions ------------------------------------------------- */
+
+/* Delete on the left, Cancel and Submit pushed to the right (the spacer
+   between them does the pushing). */
+.comment-edit-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.comment-edit-spacer {
+    flex: 1 1 auto;
+}
+
+/* --- Minimal fallbacks for admin templates that lack these ------------- */
+
+/* The views use .detail-muted, .actions and .button-round. They are present
+   in some admin templates (and in Mercury's) but not in the stock framework
+   template. These rules are intentionally small: if your template already
+   styles these classes, delete this block. */
+
+.detail-muted {
+    color: #6b6b6b;
+    font-size: 0.85rem;
+}
+
+.actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.button-round {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 50%;
+}
+
+@media (max-width: 640px) {
+    .comment-meta {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .comment-link {
+        align-self: flex-end;
+    }
+
+    .comment-edit-actions {
+        flex-wrap: wrap;
+    }
+
+    .comment-edit-spacer {
+        display: none;
+    }
+}
