@@ -395,7 +395,7 @@ the browser that sent it.
 | Valid token, `POST issues/submit_comment/{id}` with `comment_body` | `302` to `issues/show/{id}`; the comment is created |
 | Valid token, `comment_body` shorter than 2 characters | `422`, body `comment_body must be at least 2 characters` |
 | Invalid or inactive token on any agent endpoint | `403`, body `Invalid or inactive agent token` |
-| No token, no admin session | the framework's admin-required response |
+| No token, no admin session | the framework's admin-required response (in a dev environment Trongate auto-logs you in as an administrator, so test this one with `ENV` set to `production`) |
 | `POST issues/submit_comment/{id}` for an issue that does not exist | the not-found page |
 
 There is no JSON API. The agent reads the same HTML an administrator sees, and
@@ -587,6 +587,11 @@ See §3.3 for including it.
   configuration option: `submit()` is admin-only today.
 - **The agent display name is a snapshot** (see §5). Renaming an agent does not
   retitle its old comments.
+- **In a dev environment you cannot test the no-token case.** Trongate's
+  `make_sure_allowed()` auto-logs in as the first active administrator when
+  `ENV` is `dev`, so `issues/manage` opens without a session. Set `ENV` to
+  `production` to see the real behaviour: no token → redirected to the login
+  page; valid token → `200`.
 - **Name collisions.** Your application may already have an `issues` module,
   an `issues` table, or a table called `issue_comments`. Check before copying —
   rename yours rather than merging into theirs.
