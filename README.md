@@ -20,15 +20,20 @@ in another application. The behaviour, the schema and the boundaries transfer;
 the names do not.
 
 **If you are a developer**, there is a ready-made prompt to hand to your AI
-agent: **[issue #1 — Sample prompt](../../issues/1)**. Copy the block, paste it
-into your agent's chat, and replace the application name and base URL with your
-own.
+agent: **[PROMPT.md](PROMPT.md)**. Replace the two placeholders, paste it into
+your agent's chat, and it will read this repository and build the module.
 
 If you are an AI coding agent asked to add an Issues module to an existing
 Trongate application:
 
 **The whole job, in order, is [`PORTING.md`](PORTING.md).** Work through it top
 to bottom. Come back to this README only for the reasoning behind a step.
+
+Every decision a port needs has a default in PORTING.md §1 — take the
+defaults, say you did, and build. Replies to the developer should be one of
+two: *"I understand everything and I'm ready to build. Please confirm if
+you're happy for me to proceed."* or, when finished, *"I have built the issues
+module."* plus the report. Not a list of questions.
 
 If you want to understand the module before writing anything:
 
@@ -69,6 +74,7 @@ boundaries; the names come from the developer.
 
 ```
 README.md                         This document
+PROMPT.md                         Ready-made prompt for a developer's AI agent
 PORTING.md                        The job in order, for adapters
 sql/
   issues.sql                      The three tables (CREATE TABLE only, no rows)

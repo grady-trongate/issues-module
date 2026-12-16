@@ -4,6 +4,22 @@ The whole job, in order. The module in `modules/issues/` is the answer key:
 every file named below is there, running, with the reasoning marked in the
 comments. Read the README only when something here surprises you.
 
+## What your reply to the developer should be
+
+The developer handed you a URL and a sentence. They have not read this repo and
+they do not want to. They expect one of two replies:
+
+- before building: *"I understand everything and I'm ready to build. Please
+  confirm if you're happy for me to proceed."* — one short message, not a
+  list of questions;
+- when finished: *"I have built the issues module."* — followed by the report
+  asked for at the end of the prompt.
+
+Do not reply with technical questions. Every decision a port needs has a
+**default** in §1: take the default, say in your report that you took it, and
+carry on. A question is warranted only if the developer's own files contradict
+each other — and then ask one short question, not a questionnaire.
+
 ## 0. The shape of it
 
 - Two modules: `issues` (owns `issues`) and `issues-issue_comments` (owns
@@ -16,24 +32,32 @@ comments. Read the README only when something here surprises you.
 - Page output goes through the host's `templates->admin($data)`; the comment
   thread's styles ship in `css/issues.css`.
 
-## 1. Decisions first
+## 1. Decisions — the defaults you take
 
-Write these down before touching a file. Most of the time lost on a port is a
-half-renamed copy.
+Write these down for your report before touching a file. Most of the time lost
+on a port is a half-renamed copy. **These are defaults, not questions: take
+them and carry on.**
 
-1. **Module and table names.** The repo uses `issues`, `issue_comments`,
-   `issue_agents` and the URL prefixes `issues/…` and
-   `issues-issue_comments/…`. Check the host application for collisions
-   (a module called `issues`, a table called `issues` or `issue_comments`).
-2. **Will agents be used?** If not, `issue_agents` and the token paths can be
-   dropped — but keep the `require_access()` shape so the admin check still
-   runs.
-3. **Who may see issues?** The repo gates everything on the framework's admin
-   check (`trongate_security->make_sure_allowed()`). If other roles need
-   access, that is your change to make.
-4. **What does the host's admin template look like?** Read its `admin()` view:
-   does it call `display($data)`? Which CSS classes does it provide? Where is
-   its navigation built — desktop menu, mobile menu, both?
+1. **Module and table names — keep the repo's:** `issues`, `issue_comments`,
+   `issue_agents`, and the URL prefixes `issues/…` and
+   `issues-issue_comments/…`. Grep the host for a module or table already
+   using those names. If there is a collision, choose the obvious rename in the
+   host's own naming style, record it, and carry on.
+2. **Will agents be used? — yes.** The agent API is the point of the module.
+   Create `issue_agents`, keep the token path and `require_access()`, and
+   provision a row for the developer's agent (§6). Omit the agent API only if
+   the developer has explicitly said they do not want agents.
+3. **Who may see issues? — administrators**, through the framework's
+   `trongate_security->make_sure_allowed()`, exactly as shipped. A fresh
+   Trongate v2 application defines only the admin level. If the host's
+   `config/login.php` defines more levels, mention that in your report; do not
+   ask which roles to allow.
+4. **The host's admin template — read it, do not ask about it.** Open its
+   `admin()` view: does it call `display($data)`? Which CSS classes does it
+   provide? Where is its navigation built — desktop menu, mobile menu, both?
+   §4 tells you what to do with each answer.
+
+Do not write these four back to the developer as questions.
 
 ## 2. Schema
 
