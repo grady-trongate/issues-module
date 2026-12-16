@@ -161,9 +161,10 @@ application. If you are such an agent, work through §3.1–§3.4 in order, then
 
 - Show the developer the diff before changing a shared admin template or a
   navigation structure, and follow the conventions you find in their code.
-- Ask before registering a token for yourself: the plain-text token is a
-  credential, and the developer must decide whether they want you to have one
-  and where the token is kept. Once they say yes, §7.1 is the whole job.
+- Registering a token for yourself needs the developer's go-ahead: the
+  plain-text token is a credential, and the developer must decide whether they
+  want you to have one and where it is kept. The prompt in §3.7 *is* that
+  go-ahead; once it has been given, §7.1 is the whole job.
 - Finish with the checks in §11, and report the results.
 
 ### 3.7 Suggested starter prompt
@@ -207,6 +208,10 @@ the agent API — one record per agent; repeat the prompt for a second agent.
 >
 > You can read issues and post comments. Creating, editing and deleting issues
 > is admin-only.
+>
+> Do the whole job in one pass and report what you did. Do not come back with
+> questions: where anything is unclear, take the sensible option and say which
+> one you took.
 
 The prompt is self-sufficient: an agent with database access needs nothing
 else. The module's README (§6 for the API, §7 and §7.1 for provisioning, with
