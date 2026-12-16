@@ -12,6 +12,18 @@ an adapted version into your own application.
 
 ## Using this repository as a Learner Repo
 
+**What a Learner Repo is:** not a package, a library or a plugin. It cannot be
+installed and must not be copied verbatim. It is a public, worked example of a
+Trongate module — its schema, its controllers, its views, and the reasoning
+behind each decision — written to be studied and then reimplemented, adapted,
+in another application. The behaviour, the schema and the boundaries transfer;
+the names do not.
+
+**If you are a developer**, there is a ready-made prompt to hand to your AI
+agent: **[issue #1 — Sample prompt](../../issues/1)**. Copy the block, paste it
+into your agent's chat, and replace the application name and base URL with your
+own.
+
 If you are an AI coding agent asked to add an Issues module to an existing
 Trongate application:
 
