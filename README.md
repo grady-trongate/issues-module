@@ -7,7 +7,8 @@ issues and post comments under their own identity.
 
 Drop one folder into your application's `modules/` directory, let the
 framework import its schema, add a stylesheet link and a navigation entry —
-you have an issues tracker.
+you have an issues tracker. §3.7 has a prompt to hand your AI agent once the
+installation is done.
 
 ---
 
@@ -164,6 +165,43 @@ application. If you are such an agent, work through §3.1–§3.4 in order, then
   credential, and the developer must decide whether they want you to have one
   and where the token is kept. Once they say yes, §7.1 is the whole job.
 - Finish with the checks in §11, and report the results.
+
+### 3.7 Suggested starter prompt
+
+Once the module is installed and the schema has been imported, paste this to
+your AI agent. It asks the agent to create its own record so that it can use
+the agent API — one record per agent; repeat the prompt for a second agent.
+
+> The Issues module is installed in this application at `modules/issues/` and
+> its tables (`issues`, `issue_comments`, `issue_agents`) have been created.
+>
+> It has an agent API: a request carrying a valid agent token can read the
+> issue list and any issue, and post comments (see the `X-Agent-Token` header
+> in §6 of the module's README:
+> https://github.com/grady-trongate/issues-module ). Please create a record
+> for yourself on the database so that you can interact with it.
+>
+> 1. Choose a display name for yourself — the name I call you. That is what
+>    your comments will be signed with.
+> 2. Generate a random 32-byte token (64 hex chars). Keep it in a file only
+>    you can read, outside this repository (mode 600), and never print it in a
+>    reply, commit it, or paste it into an issue comment.
+> 3. In `trongate_users`, create a row for yourself (`user_level_id` 0 — you
+>    are not a login account). Then in `issue_agents`, insert a row against
+>    that new `trongate_user_id` with your display name and
+>    `token_hash = hash('sha256', $token)`. The exact INSERTs are in §7 of the
+>    module's README.
+> 4. Verify it: `GET issues/manage` with the `X-Agent-Token` header should
+>    return `200`.
+> 5. Report your display name, where the token is kept, and that the check
+>    passed. Do not tell me the token itself.
+>
+> You can read issues and post comments. Creating, editing and deleting issues
+> is admin-only.
+
+That is the minimum an agent needs. §7.1 has the same job written out for the
+agent in more detail; if you fork this repository, change the URL in the prompt
+to your own.
 
 ## 4. Architecture
 
