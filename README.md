@@ -184,11 +184,22 @@ https://your-app.example/issues/manage
 ```
 
 The framework sees `modules/issues/issues.sql`, hands the request to the
-Module Import Wizard, and the wizard offers to run that file. Approve it: the
-three tables are created and the wizard removes `issues.sql` when it finishes.
-There is nothing else to click. If the web server cannot remove files in
-`modules/issues` (ownership or permissions), the wizard will say so at that
-step — delete `modules/issues/issues.sql` yourself and reload.
+Module Import Wizard (`trongate_control`), and the wizard lists that file.
+It takes three clicks:
+
+1. **VIEW SQL** — opens the file's contents with the run controls below it.
+2. **RUN SQL** — asks you to confirm.
+3. **I UNDERSTAND THE RISKS - EXECUTE THE SQL** — creates the three tables.
+
+The wizard then reports **FINISHED** and asks you to delete the file yourself:
+
+> Please delete the file, `…/modules/issues/issues.sql`. After you have
+deleted the file, press 'Okay'.
+
+Delete `modules/issues/issues.sql` and press **OKAY**. The wizard does not
+remove the file on your behalf (checked on 2.2026.0505 and 2.2026.1116), and
+`modules/issues/manage` will not behave normally while the file is still
+there — the wizard intercepts the request again.
 
 On a production site (or if you would rather do it yourself), import
 `issues/issues.sql` into your application's database with whatever client you
