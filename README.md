@@ -7,8 +7,8 @@ issues and post comments under their own identity.
 
 Drop one folder into your application's `modules/` directory, let the
 framework import its schema, add a stylesheet link and a navigation entry —
-you have an issues tracker. §3.7 has a prompt to hand your AI agent once the
-installation is done.
+you have an issues tracker, and a **local ledger** for working with an AI agent
+(§2). §4.7 has a prompt to hand your AI agent once the installation is done.
 
 ---
 
@@ -31,7 +31,91 @@ installation is done.
   an admin session or a CSRF token. Creating, editing and deleting issues stays
   admin-only.
 
-## 2. What is in the repository
+## 2. What this repository is for: the local ledger
+
+This module is the **local ledger** described in the Speed Coding Academy
+lesson *Context Is King* (DC's Second Law of AI). The lesson is restated here
+because the module only makes sense in the light of it.
+
+### The problem the lesson names
+
+An agent that resends the whole conversation with every new message does not
+accumulate input tokens exponentially — it accumulates them **quadratically**.
+Every turn pays again for every earlier turn. Two things follow: the bill rises
+faster than the work does, and the quality falls, because superseded
+instructions and conversational clutter crowd out the handful of facts that
+actually matter.
+
+The lesson's two laws:
+
+- **First Law:** the methodology must outlast the technology.
+- **Second Law:** context is king — keep the conversation, and everything
+  carried with it, as lean as possible.
+
+### The remedy: a disposable conversation and a durable ledger
+
+Start a fresh session often (`/new` in OpenClaw), and keep what matters
+outside the conversation in a **ledger**: an external, collaborative,
+time-stamped record of decisions, requirements and progress that both the
+human and the agent can read, write and refine as understanding improves.
+
+The distinction is the whole point: **the conversation is where the work
+happens; the ledger is where the knowledge lives.** The conversation is
+disposable; the ledger survives `/new`, an agent restart, even a change of
+agent. In the lesson's TDD analogy the ledger entry is the test, and the work
+continues until it passes.
+
+### GitHub Issues as a ledger
+
+GitHub Issues are not only for bug reports. An issue thread makes an excellent
+ledger — hosted, time-stamped, attributable, editable — and the lesson's loop
+is:
+
+1. `/new`
+2. Ask the agent to read the issue.
+3. Discuss the requirements.
+4. Ask the agent to post its understanding or proposed changes **to the
+   issue**.
+5. Refine until both parties are clear.
+6. `/new`, and point the next session at the refined issue.
+
+### This module: the same ledger, on your own machine
+
+For those running an agent locally, the lesson shows the alternative: a small
+locally hosted web page, backed by a local database, where the human and the
+agent comment and read each other's replies. **That page is this module.** No
+GitHub account, no external repository, no internet connection — copy
+`issues/` into a Trongate v2 application and the ledger is at
+`http://localhost/...`.
+
+Two identities write to it:
+
+- **the developer**, signed in as an administrator — may create, edit and
+  delete issues and comments;
+- **the agent**, by token — may read issues and post comments (§7, §8).
+
+And the loop is the lesson's loop:
+
+1. Open a fresh session (`/new`).
+2. Tell the agent to read the ledger: the issue list at `issues/manage`, and
+   the whole thread of the issue being worked on.
+3. Discuss the requirements.
+4. Ask the agent to post its understanding, plan or reply **as a comment on
+   that issue**. The agent API (§7) exists for exactly this.
+5. Refine until the issue records the agreed position.
+6. `/new`, back to step 2 for the next piece of work.
+
+Every comment carries the author's name and a timestamp, which is why the
+record can be trusted after the conversation that produced it is gone.
+
+**Note to AI agents reading this repository.** Before you reply to a
+developer, read the entire thread of the issue concerned, then post your
+response as a comment on it. Do not answer only in the chat, and do not
+restate the whole thread back — the ledger already has it.
+
+---
+
+## 3. What is in the repository
 
 ```
 README.md                      This document
@@ -64,18 +148,18 @@ Every other file is inside the same `issues/` folder; nothing is installed
 outside it.
 
 The module is self-contained: it depends only on modules that ship with a
-fresh Trongate v2 installation (§9) and on your application's admin template.
+fresh Trongate v2 installation (§10) and on your application's admin template.
 
-## 3. Installation
+## 4. Installation
 
 Requirements:
 
-- A Trongate v2 application (2.2026.0505 or later; §12).
-- An admin template rendered through `$this->templates->admin($data)` (§9).
+- A Trongate v2 application (2.2026.0505 or later; §13).
+- An admin template rendered through `$this->templates->admin($data)` (§10).
 - For the automatic schema import, `ENV` set to `dev` in `config/config.php`.
-  (On a production site, import `issues/issues.sql` by hand instead — §3.2.)
+  (On a production site, import `issues/issues.sql` by hand instead — §4.2.)
 
-### 3.1 Copy the folder
+### 4.1 Copy the folder
 
 Clone or download this repository, then copy its `issues/` folder to your
 application's `modules/` directory, so that you have:
@@ -89,9 +173,9 @@ modules/issues/issues.sql
 
 Do not rename the folder unless you intend to rename the module. If your
 application already has a module, table or folder called `issues`, read
-§10 before you copy.
+§11 before you copy.
 
-### 3.2 Import the schema
+### 4.2 Import the schema
 
 In a dev environment, just visit the module. Open:
 
@@ -115,7 +199,7 @@ The statements use `CREATE TABLE IF NOT EXISTS`, so importing into a database
 that already holds tables with these names changes nothing. No rows are
 inserted; every table starts empty.
 
-### 3.3 Include the stylesheet
+### 4.3 Include the stylesheet
 
 The comment thread's styles live in `modules/issues/css/issues.css`. The
 framework serves a module's `css/` directory at
@@ -141,7 +225,7 @@ $data['additional_includes_top'][] = BASE_URL . 'issues_module/css/issues.css';
 Without the stylesheet the pages still work; the comment thread just looks
 unstyled.
 
-### 3.4 Add a navigation link
+### 4.4 Add a navigation link
 
 Nothing in the module adds a menu entry. Add a link to `issues/manage`
 wherever your admin navigation is built — a hand-written `<ul>`, a config
@@ -149,25 +233,25 @@ array, a database table, a slide-out menu — in the same style as its
 neighbours. If your application has both a desktop sidebar and a mobile menu,
 add it to both.
 
-### 3.5 Register an agent (optional)
+### 4.5 Register an agent (optional)
 
 The browser side is now installed. If you want an AI agent or a script to be
-able to read issues and post comments, register it by token — see §7.
+able to read issues and post comments, register it by token — see §8.
 
-### 3.6 Installing with an AI agent
+### 4.6 Installing with an AI agent
 
 Everything above can be done by an AI coding agent working in the
-application. If you are such an agent, work through §3.1–§3.4 in order, then:
+application. If you are such an agent, work through §4.1–§4.4 in order, then:
 
 - Show the developer the diff before changing a shared admin template or a
   navigation structure, and follow the conventions you find in their code.
 - Registering a token for yourself needs the developer's go-ahead: the
   plain-text token is a credential, and the developer must decide whether they
-  want you to have one and where it is kept. The prompt in §3.7 *is* that
-  go-ahead; once it has been given, §7.1 is the whole job.
-- Finish with the checks in §11, and report the results.
+  want you to have one and where it is kept. The prompt in §4.7 *is* that
+  go-ahead; once it has been given, §8.1 is the whole job.
+- Finish with the checks in §12, and report the results.
 
-### 3.7 Suggested starter prompt
+### 4.7 Suggested starter prompt
 
 Once the module is installed and the schema has been imported, paste this to
 your AI agent. It asks the agent to create its own record so that it can use
@@ -214,12 +298,12 @@ the agent API — one record per agent; repeat the prompt for a second agent.
 > one you took.
 
 The prompt is self-sufficient: an agent with database access needs nothing
-else. The module's README (§6 for the API, §7 and §7.1 for provisioning, with
+else. The module's README (§7 for the API, §8 and §8.1 for provisioning, with
 the same detail written out for the agent) is at
 <https://github.com/grady-trongate/issues-module>; if you fork this repository,
 point the prompt at your own copy instead.
 
-## 4. Architecture
+## 5. Architecture
 
 Two modules, nested:
 
@@ -252,7 +336,7 @@ by the framework (403) and only `Modules::run()` reaches the method body. This
 is the documented Trongate pattern for module-to-module interaction: **public
 controller method, never another module's model.**
 
-## 5. Database
+## 6. Database
 
 ```sql
 CREATE TABLE `issues` (
@@ -312,9 +396,9 @@ Full schema with the comments: [`issues/issues.sql`](issues/issues.sql).
   to extend.
 - **`issue_agents.trongate_user_id` is `NOT NULL` and must resolve.** Create
   the `trongate_users` row first, then the agent row. There is no foreign key;
-  the rule is enforced by the provisioning procedure in §7.
+  the rule is enforced by the provisioning procedure in §8.
 - **`token_hash` is a SHA-256 hex digest** (`char(64)`), never the plain token.
-  See §7.
+  See §8.
 - **`resolved`** is `tinyint(1)`; the views render `yes` / `no`.
 
 ### Optional hardening
@@ -348,13 +432,13 @@ table with the ids those columns hold. With `ON DELETE CASCADE` on
 database as well as in the controller — keep the controller's cascade too, it
 does no harm.
 
-## 6. The agent API
+## 7. The agent API
 
 A request from a non-browser client identifies itself with a token. There is no
 login, no session and **no CSRF token** on the agent paths — the token *is* the
 credential, and it is checked before anything else.
 
-### 6.1 Sending the token
+### 7.1 Sending the token
 
 Preferred: a request header.
 
@@ -366,7 +450,7 @@ Accepted fallback for simple form clients: an `agent_token` POST field. Use
 the header where you can — a POST field can end up in access logs and request
 dumps.
 
-### 6.2 What a token may do
+### 7.2 What a token may do
 
 | Endpoint | Admin session | Valid agent token |
 |---|---|---|
@@ -392,7 +476,7 @@ An **invalid token is rejected outright** and never falls back to the admin
 session. Otherwise a bad token would silently post as whoever was signed in to
 the browser that sent it.
 
-### 6.3 Responses an agent should expect
+### 7.3 Responses an agent should expect
 
 | Situation | Response |
 |---|---|
@@ -406,7 +490,7 @@ the browser that sent it.
 There is no JSON API. The agent reads the same HTML an administrator sees, and
 posts the same form fields.
 
-### 6.4 Example
+### 7.4 Example
 
 ```bash
 # read the list
@@ -421,7 +505,7 @@ curl -H "X-Agent-Token: $AGENT_TOKEN" \
      https://example.com/issues/submit_comment/7
 ```
 
-## 7. Provisioning an agent
+## 8. Provisioning an agent
 
 There is no admin screen for agents, and that is deliberate: the intended
 workflow is that a developer asks their agent to create a record for itself.
@@ -457,7 +541,7 @@ new token and replacing `token_hash`.
 `last_used_at` is stamped on every successful token lookup, so the table is
 also an audit trail of when each agent was last seen.
 
-### 7.1 If you are the agent asked to create your own record
+### 8.1 If you are the agent asked to create your own record
 
 A developer who has installed this module may simply tell you: *"this is what
 we're going to use — create a record on the database so that you can interact
@@ -466,8 +550,8 @@ with this."* Here is the whole job:
 1. **Choose your display name.** It is what every comment you post will be
    signed with, and it is stored as a snapshot on each comment, so changing it
    later does not retitle your old ones. Use the name the developer calls you.
-2. **Generate the token and its hash** (§7, step 1).
-3. **Insert the two rows** (§7, steps 2 and 3), in that order — the
+2. **Generate the token and its hash** (§8, step 1).
+3. **Insert the two rows** (§8, steps 2 and 3), in that order — the
    `trongate_users` row first, then the `issue_agents` row against
    `LAST_INSERT_ID()`. Check that the new `trongate_user_id` resolves.
 4. **Keep the plain token outside the repository** — a file only you can read
@@ -479,11 +563,11 @@ with this."* Here is the whole job:
    the token is kept, and that the check passed — never the token itself.
 6. **State the limits, if the developer expects more than you can do.** You
    can read the list and any issue, and post comments. Creating, editing and
-   deleting issues is admin-only (§6.2).
+   deleting issues is admin-only (§7.2).
 
-Revoking or rotating the token later is the developer's call (§7).
+Revoking or rotating the token later is the developer's call (§8).
 
-## 8. Security notes
+## 9. Security notes
 
 - **Tokens are stored hashed** (SHA-256, unsalted — fine for high-entropy
   random tokens, which is what the generator above produces; not suitable for
@@ -509,7 +593,7 @@ Revoking or rotating the token later is the developer's call (§7).
   - Every authenticated agent read writes `last_used_at`, so reads are not
     strictly read-only.
 
-## 9. What the host application must provide
+## 10. What the host application must provide
 
 The module uses only modules that ship with a fresh Trongate v2 installation,
 plus tables a standard Trongate admin install already has:
@@ -524,7 +608,7 @@ plus tables a standard Trongate admin install already has:
 | `trongate_users`, `trongate_administrators`, `trongate_tokens` tables | authorship and login |
 | Trongate MX in the admin template | the search modal and the list preview modal |
 
-### 9.1 The admin template contract
+### 10.1 The admin template contract
 
 Every controller method ends with `$this->templates->admin($data)` and passes
 `headline`, `view_module` and `view_file` in `$data`. The template is expected
@@ -548,7 +632,7 @@ tg (icon font)
 If your admin template uses different classes, change the views to match
 your template — do not change the template to match these views.
 
-### 9.2 The comment-thread stylesheet
+### 10.2 The comment-thread stylesheet
 
 The comment thread's classes (`.comment-list`, `.comment-row`, `.comment-meta`,
 `.comment-byline`, `.comment-avatar`, `.comment-byline-text`,
@@ -556,9 +640,9 @@ The comment thread's classes (`.comment-list`, `.comment-row`, `.comment-meta`,
 `.comment-updated`, `.comment-body`, `.comment-link`, `.comment-empty`,
 `.comment-issue-ref`, `.comment-edit-actions`, `.comment-edit-spacer`) are
 defined in [`issues/css/issues.css`](issues/css/issues.css) and nowhere else.
-See §3.3 for including it.
+See §4.3 for including it.
 
-## 10. Notes and traps
+## 11. Notes and traps
 
 - **An issue created without its opening comment.** Creating an issue is two
   inserts: the `issues` row, then the comment, in the same request
@@ -586,11 +670,11 @@ See §3.3 for including it.
   row. Drop that call and the comments are orphaned with a stale `issue_id`.
 - **Agents cannot create issues, and that is deliberate.** An agent token may
   read the pages and add comments under its own name; the tracker's contents
-  stay in an administrator's hands. Tokens have no rate limiting (§8), so a
+  stay in an administrator's hands. Tokens have no rate limiting (§9), so a
   token that could open issues could fill the table unattended. If you want an
   agent to raise issues, that is a change to the access rule, not a
   configuration option: `submit()` is admin-only today.
-- **The agent display name is a snapshot** (see §5). Renaming an agent does not
+- **The agent display name is a snapshot** (see §6). Renaming an agent does not
   retitle its old comments.
 - **In a dev environment you cannot test the no-token case.** Trongate's
   `make_sure_allowed()` auto-logs in as the first active administrator when
@@ -601,7 +685,7 @@ See §3.3 for including it.
   an `issues` table, or a table called `issue_comments`. Check before copying —
   rename yours rather than merging into theirs.
 
-## 11. Verification checklist
+## 12. Verification checklist
 
 Run these against your installation, each with one expected result.
 
@@ -648,13 +732,13 @@ LEFT JOIN trongate_users u ON u.id = a.trongate_user_id
 WHERE u.id IS NULL;
 ```
 
-## 12. Compatibility
+## 13. Compatibility
 
 Written against **Trongate v2 (2.2026.1028)**; the module has been run through
 the checks above on 2.2026.1028 and 2.2026.0505, with PHP 8.4 and
 MySQL/MariaDB InnoDB.
 
-Requires: the framework modules listed in §9, the `templates` admin template
+Requires: the framework modules listed in §10, the `templates` admin template
 with `display($data)` and Trongate MX, and the `trongate_users` /
 `trongate_administrators` / `trongate_tokens` tables. No third-party
 libraries, no `module_relations` dependency, no build step.
